@@ -30,6 +30,7 @@ public class Main {
                         "Content-Length: 0\r\n"
                         + "\r\n";
 
+
                 OutputStream outputStream = clientSocket.getOutputStream();
                 outputStream.write(response.getBytes());
                 outputStream.flush();
