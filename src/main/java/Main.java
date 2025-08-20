@@ -1,8 +1,9 @@
-import java.io.IOException;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
+import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.Objects;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 public class Main {
     public static void main(String[] args) {
@@ -11,33 +12,49 @@ public class Main {
 
         // Uncomment this block to pass the first stage
         //
-        while (true) {
-            try (
-                    ServerSocket serverSocket = new ServerSocket(4221);
+        try (
+                ServerSocket serverSocket = new ServerSocket(4221);
+        ) {
+            while (true) {
+                try (
+                        var executor = Executors.newVirtualThreadPerTaskExecutor()
+                ) {
+                    System.out.println("Refreshed.");
+                    serverSocket.setReuseAddress(true);
+                    Socket clientSocket = serverSocket.accept();
+                    System.out.println("accepted new connection");
+                    String response =
+                            "HTTP/1.1 200 OK\r\n" +
+                                    "Content-Length: 0\r\n"
+                                    + "\r\n";
 
-            ) {
-                System.out.println("Refreshed.");
-
-                // Since the tester restarts your program quite often, setting SO_REUSEADDR
-                // ensures that we don't run into 'Address already in use' errors
-                serverSocket.setReuseAddress(true);
-
-                Socket clientSocket = serverSocket.accept(); // Wait for connection from client.
-                System.out.println("accepted new connection");
-
-                String response =
-                        "HTTP/1.1 200 OK\r\n" +
-                        "Content-Length: 0\r\n"
-                        + "\r\n";
-
-
-                OutputStream outputStream = clientSocket.getOutputStream();
-                outputStream.write(response.getBytes());
-                outputStream.flush();
-
-            } catch (IOException e) {
-                System.out.println("IOException: " + e.getMessage());
+                    executor.submit(() -> {
+                        try (
+                                InputStream input = clientSocket.getInputStream(); //Input Stream from the Client to read what they sent
+                                OutputStream outputStream = clientSocket.getOutputStream();
+                        ) {
+                            BufferedReader reader = new BufferedReader(new InputStreamReader(input));
+                            for (String inputLine; ((inputLine = reader.readLine()) != null && !inputLine.isEmpty()); ) {
+                                String[] parts = inputLine.split(" ");
+                                if (Objects.equals(parts[0], "GET")) {
+                                    System.out.println(parts[1]);
+                                    if (parts[1].equals("/")) {
+                                        outputStream.write("HTTP/1.1 200 OK\r\n\r\n".getBytes());
+                                        outputStream.flush();
+                                    } else {
+                                        outputStream.write("HTTP/1.1 404 Not Found\r\n\r\n".getBytes());
+                                        outputStream.flush();
+                                    }
+                                }
+                            }
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
+                }
             }
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
         }
     }
 }
