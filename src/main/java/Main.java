@@ -19,18 +19,15 @@ public class Main {
   public static void main(String[] args) {
     try (
         ServerSocket serverSocket = new ServerSocket(4221);
+        var executor = Executors.newVirtualThreadPerTaskExecutor()
     ) {
       serverSocket.setReuseAddress(true);
-      try (
-          var executor = Executors.newVirtualThreadPerTaskExecutor()
-      ) {
-        while (true) {
-          System.out.println("Refreshed.");
-          Socket clientSocket = serverSocket.accept();
-          System.out.println("accepted new connection");
-          //Spin up a vThread for each connection
-          executor.submit(() -> handleClient(clientSocket));
-        }
+      while (true) {
+        System.out.println("Refreshed.");
+        Socket clientSocket = serverSocket.accept();
+        System.out.println("accepted new connection");
+        //Spin up a vThread for each connection
+        executor.submit(() -> handleClient(clientSocket));
       }
     } catch (IOException e) {
       System.out.println(e.getMessage());
