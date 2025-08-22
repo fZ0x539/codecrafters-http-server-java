@@ -21,10 +21,10 @@ public class Main {
         ServerSocket serverSocket = new ServerSocket(4221);
     ) {
       serverSocket.setReuseAddress(true);
-      while (true) {
-        try (
-            var executor = Executors.newVirtualThreadPerTaskExecutor()
-        ) {
+      try (
+          var executor = Executors.newVirtualThreadPerTaskExecutor()
+      ) {
+        while (true) {
           System.out.println("Refreshed.");
           Socket clientSocket = serverSocket.accept();
           System.out.println("accepted new connection");
@@ -69,8 +69,8 @@ public class Main {
       int idx = inputLine.indexOf(":");
       String name = inputLine.substring(0, idx).trim();
       String value = inputLine.substring(idx + 1).trim();
-      if(name.equals("User-Agent"))
-        System.out.println("Value: " + value  + "\nLength: " + value.length());
+//      if(name.equals("User-Agent"))
+//        System.out.println("Value: " + value  + "\nLength: " + value.length());
       headers.put(name, value);
     }
     return new HttpRequestDto(method, path, version, headers);
