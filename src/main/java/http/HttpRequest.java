@@ -1,15 +1,14 @@
-package dto;
+package http;
 
-import java.util.HashMap;
 import java.util.Map;
 
-public class HttpRequestDto {
+public class HttpRequest {
   String method;
   String path;
   String version;
   Map<String, String> headers;
 
-  public HttpRequestDto(String method, String path, String version, Map<String, String> headers) {
+  public HttpRequest(String method, String path, String version, Map<String, String> headers) {
     this.method = method;
     this.path = path;
     this.version = version;
@@ -46,5 +45,15 @@ public class HttpRequestDto {
 
   public void setHeaders(Map<String, String> headers) {
     this.headers = headers;
+  }
+
+  @Override
+  public String toString() {
+    return "HttpRequestDto{" +
+        "method='" + method + '\'' +
+        ", path='" + path + '\'' +
+        ", version='" + version + '\'' +
+        ", headers=" + headers +
+        '}';
   }
 }
