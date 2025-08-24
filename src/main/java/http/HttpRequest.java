@@ -7,12 +7,19 @@ public class HttpRequest {
   String path;
   String version;
   Map<String, String> headers;
+  String body;
 
-  public HttpRequest(String method, String path, String version, Map<String, String> headers) {
+
+
+  public HttpRequest(String method, String path, String version) {
     this.method = method;
     this.path = path;
     this.version = version;
-    this.headers = headers;
+    this.body = "";
+  }
+
+  public String[] parsePathname() {
+    return getPath().replaceFirst("^/", "").split("/");
   }
 
   public String getMethod() {
@@ -27,8 +34,12 @@ public class HttpRequest {
     return path;
   }
 
-  public void setPath(String path) {
-    this.path = path;
+  public void setBody(String body) {
+    this.body = body;
+  }
+
+  public String getBody() {
+    return body;
   }
 
   public String getVersion() {
@@ -50,10 +61,11 @@ public class HttpRequest {
   @Override
   public String toString() {
     return "HttpRequestDto{" +
-        "method='" + method + '\'' +
-        ", path='" + path + '\'' +
-        ", version='" + version + '\'' +
-        ", headers=" + headers +
+        "method=" + method + '\n' +
+        ", path=" + path + '\n' +
+        ", version=" + version + '\n' +
+        ", headers=" + headers + '\n' +
+        ", body="+ body + '\n'+
         '}';
   }
 }

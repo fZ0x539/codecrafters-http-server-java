@@ -5,7 +5,7 @@ import java.io.*;
 import java.net.Socket;
 import java.nio.file.Path;
 
-import static http.HttpRequestParser.parseRequest;
+import static http.HttpRequestParser.parseRequestBytes;
 
 public class ClientHandler {
 
@@ -13,10 +13,10 @@ public class ClientHandler {
     try (
         InputStream input = clientSocket.getInputStream(); //Input Stream from the Client to read what they sent
         OutputStream outputStream = clientSocket.getOutputStream();
-        BufferedReader reader = new BufferedReader(new InputStreamReader(input));
+//        BufferedReader reader = new BufferedReader(new InputStreamReader(input));
     ) {
 
-      HttpRequest parsedRequest = parseRequest(reader);
+      HttpRequest parsedRequest = parseRequestBytes(input);
       String response = router.handleRouting(parsedRequest);
       outputStream.write(response.getBytes());
       outputStream.flush();
