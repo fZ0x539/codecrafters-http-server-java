@@ -18,12 +18,21 @@ public class HttpResponse {
     headers = new HashMap<>();
   }
 
-  public void addHeader(String name, String value){
+  public void addHeader(String name, String value) {
     headers.put(name, value);
   }
 
   public void setBody(String body) {
     this.body = body;
+  }
+
+  public void findHeaderAndReplace(String headName, String replacementValue) {
+    if (headers.containsKey(headName))
+      headers.replace(headName, replacementValue);
+  }
+
+  public String getBody() {
+    return body;
   }
 
   public void setResponseLine(String responseLine) {
@@ -41,14 +50,14 @@ public class HttpResponse {
 
     sb.append(responseLine);
 
-    if(!headers.isEmpty()){
-      for(Map.Entry<String, String> entry : headers.entrySet()){
+    if (!headers.isEmpty()) {
+      for (Map.Entry<String, String> entry : headers.entrySet()) {
         sb.append(entry.getKey()).append(": ").append(entry.getValue()).append("\r\n");
       }
       sb.append("\r\n");
     }
 
-    if(body != null)
+    if (body != null)
       sb.append(body);
 
 
