@@ -21,7 +21,7 @@ public class HandleFiles implements Endpoint {
   }
 
   @Override
-  public String controller(HttpRequest parsedRequest) {
+  public HttpResponse controller(HttpRequest parsedRequest) {
     if (Objects.equals(parsedRequest.getMethod(), "GET")) {
       return GET(parsedRequest);
     } else if (Objects.equals(parsedRequest.getMethod(), "POST")) {
@@ -32,11 +32,11 @@ public class HandleFiles implements Endpoint {
   }
 
 
-  private String POST(HttpRequest parsedRequest) {
+  private HttpResponse POST(HttpRequest parsedRequest) {
     if (directoryPath == null)
       return notFound();
     try {
-      return createFile(parsedRequest.getPath(), parsedRequest.getBody());
+      return new HttpResponse(createFile(parsedRequest.getPath(), parsedRequest.getBody()));
     } catch (FileAlreadyExistsException e) {
       return badRequest();
     } catch (IOException e) {
@@ -44,7 +44,7 @@ public class HandleFiles implements Endpoint {
     }
   }
 
-  private String GET(HttpRequest parsedRequest) {
+  private HttpResponse GET(HttpRequest parsedRequest) {
     if (directoryPath == null)
       return notFound();
 
@@ -54,9 +54,9 @@ public class HandleFiles implements Endpoint {
 
       response.setHeader(HeaderType.CONTENT_TYPE, "application/octet-stream");
       response.setHeader(HeaderType.CONTENT_LENGTH, String.valueOf(content.length()));
-      response.setContent(content);
+      response.setBody(content);
 
-      return response.toString();
+      return response;
     } catch (FileNotFoundException e) {
       return notFound();
     } catch (IOException e) {
@@ -65,12 +65,12 @@ public class HandleFiles implements Endpoint {
   }
 
 
-  private String notFound() {
-    return HttpCodes.NOT_FOUND_404.getResponse() + "\r\n";
+  private HttpResponse notFound() {
+    return new HttpResponse(HttpCodes.NOT_FOUND_404.getResponse() + "\r\n");
   }
 
-  private String badRequest() {
-    return HttpCodes.BAD_REQUEST_400.getResponse();
+  private HttpResponse badRequest() {
+    return new HttpResponse(HttpCodes.BAD_REQUEST_400.getResponse());
   }
 
   private String readFromFile(String filename) throws IOException {

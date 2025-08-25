@@ -1,7 +1,8 @@
 package routing.endpoint;
 
 import http.HttpRequest;
+import http.HttpResponse;
 
 public interface Endpoint {
-  String controller(HttpRequest parsedRequest);
+  HttpResponse controller(HttpRequest parsedRequest);
 }

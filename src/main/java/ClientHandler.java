@@ -9,11 +9,10 @@ import static http.HttpRequestParser.parseRequestBytes;
 
 public class ClientHandler {
 
-  public static void handleClient(Socket clientSocket, Path directoryPath, Router router) {
+  public static void handleClient(Socket clientSocket, Router router) {
     try (
         InputStream input = clientSocket.getInputStream(); //Input Stream from the Client to read what they sent
         OutputStream outputStream = clientSocket.getOutputStream();
-//        BufferedReader reader = new BufferedReader(new InputStreamReader(input));
     ) {
 
       HttpRequest parsedRequest = parseRequestBytes(input);

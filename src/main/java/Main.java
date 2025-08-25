@@ -30,7 +30,7 @@ public class Main {
         Socket clientSocket = serverSocket.accept();
         System.out.println("accepted new connection");
         //Spin up a vThread for each connection
-        executor.submit(() -> ClientHandler.handleClient(clientSocket, directoryPath, router));
+        executor.submit(() -> ClientHandler.handleClient(clientSocket, router));
       }
     } catch (IOException e) {
       System.out.println(e.getMessage());

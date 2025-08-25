@@ -6,15 +6,24 @@ import java.util.Map;
 public class HttpResponse {
   String responseLine;
   Map<String, String> headers;
-  String content;
+  String body;
+
+  public HttpResponse(String responseLine) {
+    this.responseLine = responseLine;
+    headers = new HashMap<>();
+  }
 
   public HttpResponse() {
     this.responseLine = HttpCodes.OK_200.getResponse();
     headers = new HashMap<>();
   }
 
-  public void setContent(String content) {
-    this.content = content;
+  public void addHeader(String name, String value){
+    headers.put(name, value);
+  }
+
+  public void setBody(String body) {
+    this.body = body;
   }
 
   public void setResponseLine(String responseLine) {
@@ -32,13 +41,15 @@ public class HttpResponse {
 
     sb.append(responseLine);
 
-    for(Map.Entry<String, String> entry : headers.entrySet()){
-      sb.append(entry.getKey()).append(": ").append(entry.getValue()).append("\r\n");
+    if(!headers.isEmpty()){
+      for(Map.Entry<String, String> entry : headers.entrySet()){
+        sb.append(entry.getKey()).append(": ").append(entry.getValue()).append("\r\n");
+      }
+      sb.append("\r\n");
     }
-    sb.append("\r\n");
 
-    if(content != null)
-      sb.append(content);
+    if(body != null)
+      sb.append(body);
 
 
     return sb.toString();
