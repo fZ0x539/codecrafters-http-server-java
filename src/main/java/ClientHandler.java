@@ -2,35 +2,49 @@ import http.HttpRequest;
 import http.HttpResponse;
 import routing.Router;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.Socket;
-import java.nio.file.Path;
-import java.util.Objects;
 
-import static http.HttpRequestParser.parseRequestBytes;
+import static http.HttpRequestParser.parseRequest;
 
 public class ClientHandler {
 
   public static void handleClient(Socket clientSocket, Router router) {
-    try (
-        InputStream input = clientSocket.getInputStream(); //Input Stream from the Client to read what they sent
-        OutputStream outputStream = clientSocket.getOutputStream();
-    ) {
-      while(!clientSocket.isClosed()){
-        HttpRequest parsedRequest = parseRequestBytes(input);
-        HttpResponse response = router.handleRouting(parsedRequest);
-        outputStream.write(response.getRLAndHeaderBytes());
-        outputStream.write(response.getBody());
-        outputStream.flush();
-        if(Objects.equals(parsedRequest.getHeaders().get("Connection"), "close")){
-          clientSocket.close();
+    System.out.println("accepted new connection");
+    try (InputStream input = clientSocket.getInputStream();
+         OutputStream outputStream = clientSocket.getOutputStream();) {
+      while (!clientSocket.isClosed()) {
+        try {
+          HttpRequest parsedRequest = parseRequest(input);
+          if (parsedRequest == null)
+            break;
+
+          HttpResponse response = router.handleRouting(parsedRequest);
+          outputStream.write(response.getRLAndHeaderBytes());
+          outputStream.write(response.getBody());
+          outputStream.flush();
+          if (parsedRequest.getHeaders().get("Connection").equalsIgnoreCase("close"))
+            break;
         }
-        else {
+        catch (NullPointerException e){
           continue;
+        }
+        catch (IOException e) {
+          System.err.println("Connection closed by client or error: " + e.getMessage());
+          break;
         }
       }
     } catch (IOException e) {
       throw new RuntimeException(e);
+    } finally {
+      try {
+        if (!clientSocket.isClosed())
+          clientSocket.close();
+      } catch (IOException e) {
+        System.err.println("Error closing client socket: " + e.getMessage());
+      }
     }
   }
 }

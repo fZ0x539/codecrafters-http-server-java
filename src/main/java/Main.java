@@ -22,7 +22,6 @@ public class Main {
       while (true) {
         System.out.println("Refreshed.");
         Socket clientSocket = serverSocket.accept();
-        System.out.println("accepted new connection");
         executor.submit(() -> ClientHandler.handleClient(clientSocket, router));
       }
     } catch (IOException e) {
