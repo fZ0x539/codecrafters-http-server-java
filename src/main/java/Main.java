@@ -11,12 +11,6 @@ import java.util.concurrent.Executors;
 
 public class Main {
 
-  static String genericOkResponse =
-      "HTTP/1.1 200 OK\r\n" +
-          "Content-Length: 0\r\n"
-          + "\r\n";
-
-
   public static void main(String[] args) {
     try (
         ServerSocket serverSocket = new ServerSocket(4221);
@@ -29,7 +23,6 @@ public class Main {
         System.out.println("Refreshed.");
         Socket clientSocket = serverSocket.accept();
         System.out.println("accepted new connection");
-        //Spin up a vThread for each connection
         executor.submit(() -> ClientHandler.handleClient(clientSocket, router));
       }
     } catch (IOException e) {
