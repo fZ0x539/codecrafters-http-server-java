@@ -65,4 +65,20 @@ public class HttpResponse {
 
     return sb.toString().getBytes();
   }
+
+  @Override
+  public String toString(){
+    StringBuilder sb = new StringBuilder();
+
+    sb.append(responseLine);
+
+    if (!headers.isEmpty()) {
+      for (Map.Entry<String, String> entry : headers.entrySet()) {
+        sb.append(entry.getKey()).append(": ").append(entry.getValue()).append("\r\n");
+      }
+      sb.append("\r\n");
+    }
+
+    return sb.toString();
+  }
 }

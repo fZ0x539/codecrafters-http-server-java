@@ -4,16 +4,19 @@ import http.HttpCodes;
 import http.HttpRequest;
 import http.HttpResponse;
 import middleware.CompressionHandler;
+import middleware.Filter;
 import routing.endpoint.*;
 
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
+import static view.ConsoleUI.printWarn;
+
 public class Router {
-  Path directoryPath;
-  Map<String, Endpoint> endpoints;
-  CompressionHandler compressionHandler;
+  private final Path directoryPath;
+  private final Map<String, Endpoint> endpoints;
+  private final Filter filter;
 
   public Router(Path directoryPath) {
     this.directoryPath = directoryPath;
@@ -22,6 +25,7 @@ public class Router {
     endpoints.put("echo", new Echo());
     endpoints.put("files", new HandleFiles(getDirectoryPath()));
     endpoints.put("user-agent", new UserAgent());
+    filter = new Filter();
   }
 
   public Path getDirectoryPath() {
@@ -29,15 +33,14 @@ public class Router {
   }
 
   public HttpResponse handleRouting(HttpRequest parsedRequest) {
-    compressionHandler = new CompressionHandler();
 
     String[] paths = parsedRequest.parsePathname();
     Endpoint endpoint = endpoints.get(paths[0]);
-    System.out.println(paths[0]); //* PRINT CURRENT ROUTE
+//    printWarn(paths[0]); //* PRINT CURRENT ROUTE
 
     if (endpoint != null) {
       HttpResponse response = endpoint.controller(parsedRequest);
-      return compressionHandler.apply(parsedRequest, response);
+      return filter.apply(parsedRequest, response);
     } else
       return notFound();
   }

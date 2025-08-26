@@ -42,7 +42,6 @@ public class CompressionHandler implements Interceptor {
           }
         }
       }
-      System.out.println(response);
       return response;
     } catch (IOException e) {
       return new HttpResponse(HttpCodes.INTERNAL_SERVER_ERROR_500.getResponse());

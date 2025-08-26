@@ -8,6 +8,7 @@ import java.io.OutputStream;
 import java.net.Socket;
 
 import static http.HttpRequestParser.parseRequest;
+import static view.ConsoleUI.printInfo;
 
 public class ClientHandler {
 
@@ -20,18 +21,17 @@ public class ClientHandler {
           HttpRequest parsedRequest = parseRequest(input);
           if (parsedRequest == null)
             break;
-
+//          printInfo("Request: " + parsedRequest);
           HttpResponse response = router.handleRouting(parsedRequest);
+//          printInfo("Response: " + response);
           outputStream.write(response.getRLAndHeaderBytes());
           outputStream.write(response.getBody());
           outputStream.flush();
           if (parsedRequest.getHeaders().get("Connection").equalsIgnoreCase("close"))
             break;
-        }
-        catch (NullPointerException e){
+        } catch (NullPointerException e) {
           continue;
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
           System.err.println("Connection closed by client or error: " + e.getMessage());
           break;
         }
