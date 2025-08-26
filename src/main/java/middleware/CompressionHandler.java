@@ -36,9 +36,9 @@ public class CompressionHandler implements Interceptor {
         for (String encoding : encodingTypes) {
           if (getAvailableEncodings().contains(encoding.trim())) {
             response.addHeader("Content-Encoding", encoding);
-            String compressedBody = compressGzip(response.getBody());
-            response.findHeaderAndReplace("Content-Length", String.valueOf(compressedBody.length()));
-            response.setBody(compressedBody);
+            byte[] compressedBody = compressGzip(response.getBody());
+            response.findHeaderAndReplace("Content-Length", String.valueOf(compressedBody.length));
+            response.setBody(compressGzip(response.getBody()));
           }
         }
       }
@@ -49,13 +49,12 @@ public class CompressionHandler implements Interceptor {
     }
   }
 
-  private String compressGzip(String content) throws IOException {
+  private byte[] compressGzip(byte[] content) throws IOException {
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
     try (GZIPOutputStream gzipOs = new GZIPOutputStream(outputStream);) {
-      gzipOs.write(content.getBytes(StandardCharsets.UTF_8));
+      gzipOs.write(content);
     }
-    byte[] compressedBytes = outputStream.toByteArray();
-    return Base64.getEncoder().encodeToString(compressedBytes);
+    return outputStream.toByteArray();
   }
 
 

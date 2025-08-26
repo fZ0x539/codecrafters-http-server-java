@@ -54,7 +54,7 @@ public class HandleFiles implements Endpoint {
 
       response.setHeader(HeaderType.CONTENT_TYPE, "application/octet-stream");
       response.setHeader(HeaderType.CONTENT_LENGTH, String.valueOf(content.length()));
-      response.setBody(content);
+      response.setBody(content.getBytes());
 
       return response;
     } catch (FileNotFoundException e) {

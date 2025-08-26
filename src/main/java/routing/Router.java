@@ -28,7 +28,7 @@ public class Router {
     return directoryPath;
   }
 
-  public String handleRouting(HttpRequest parsedRequest) {
+  public HttpResponse handleRouting(HttpRequest parsedRequest) {
     compressionHandler = new CompressionHandler();
 
     String[] paths = parsedRequest.parsePathname();
@@ -37,12 +37,12 @@ public class Router {
 
     if (endpoint != null) {
       HttpResponse response = endpoint.controller(parsedRequest);
-      return compressionHandler.apply(parsedRequest, response).toString();
+      return compressionHandler.apply(parsedRequest, response);
     } else
       return notFound();
   }
 
-  private String notFound() {
-    return HttpCodes.NOT_FOUND_404.getResponse() + "\r\n";
+  private HttpResponse notFound() {
+    return new HttpResponse(HttpCodes.NOT_FOUND_404.getResponse() + "\r\n");
   }
 }

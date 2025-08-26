@@ -6,11 +6,19 @@ import java.util.Map;
 public class HttpResponse {
   String responseLine;
   Map<String, String> headers;
-  String body;
+  byte[] body;
 
   public HttpResponse(String responseLine) {
     this.responseLine = responseLine;
     headers = new HashMap<>();
+  }
+
+  public String getResponseLine() {
+    return responseLine;
+  }
+
+  public Map<String, String> getHeaders() {
+    return headers;
   }
 
   public HttpResponse() {
@@ -22,7 +30,7 @@ public class HttpResponse {
     headers.put(name, value);
   }
 
-  public void setBody(String body) {
+  public void setBody(byte[] body) {
     this.body = body;
   }
 
@@ -31,7 +39,7 @@ public class HttpResponse {
       headers.replace(headName, replacementValue);
   }
 
-  public String getBody() {
+  public byte[] getBody() {
     return body;
   }
 
@@ -43,9 +51,7 @@ public class HttpResponse {
     headers.put(type.getName(), value);
   }
 
-
-  @Override
-  public String toString() {
+  public byte[] getRLAndHeaderBytes(){
     StringBuilder sb = new StringBuilder();
 
     sb.append(responseLine);
@@ -57,10 +63,6 @@ public class HttpResponse {
       sb.append("\r\n");
     }
 
-    if (body != null)
-      sb.append(body);
-
-
-    return sb.toString();
+    return sb.toString().getBytes();
   }
 }

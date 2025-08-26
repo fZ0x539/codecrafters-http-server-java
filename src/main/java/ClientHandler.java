@@ -1,4 +1,5 @@
 import http.HttpRequest;
+import http.HttpResponse;
 import routing.Router;
 
 import java.io.*;
@@ -16,8 +17,9 @@ public class ClientHandler {
     ) {
 
       HttpRequest parsedRequest = parseRequestBytes(input);
-      String response = router.handleRouting(parsedRequest);
-      outputStream.write(response.getBytes());
+      HttpResponse response = router.handleRouting(parsedRequest);
+      outputStream.write(response.getRLAndHeaderBytes());
+      outputStream.write(response.getBody());
       outputStream.flush();
 
     } catch (IOException e) {

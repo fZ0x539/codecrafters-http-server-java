@@ -14,7 +14,7 @@ public class UserAgent implements Endpoint{
 
     response.setHeader(HeaderType.CONTENT_TYPE, "text/plain");
     response.setHeader(HeaderType.CONTENT_LENGTH, String.valueOf(userAgent.length()));
-    response.setBody(userAgent);
+    response.setBody(userAgent.getBytes());
 
     return response;
   }

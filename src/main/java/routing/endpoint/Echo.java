@@ -11,7 +11,7 @@ public class Echo implements Endpoint {
     HttpResponse response = new HttpResponse();
     response.setHeader(HeaderType.CONTENT_TYPE, "text/plain");
     response.setHeader(HeaderType.CONTENT_LENGTH, String.valueOf(echoMsg.length()));
-    response.setBody(echoMsg);
+    response.setBody(echoMsg.getBytes());
 
     return response;
   }
