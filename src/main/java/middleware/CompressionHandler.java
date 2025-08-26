@@ -31,7 +31,7 @@ public class CompressionHandler implements Interceptor {
   @Override
   public HttpResponse apply(HttpRequest request, HttpResponse response) {
     try {
-      if (request.getHeaders().containsKey("Accept-Encoding")) {
+      if (request.getHeaders().containsKey("Accept-Encoding") && response.getBody() != null) {
         String[] encodingTypes = request.getHeaders().get("Accept-Encoding").split(",");
         for (String encoding : encodingTypes) {
           if (getAvailableEncodings().contains(encoding.trim())) {

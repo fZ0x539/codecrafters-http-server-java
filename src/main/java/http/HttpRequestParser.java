@@ -84,8 +84,10 @@ public class HttpRequestParser {
     Map<String, String> headers = parseHeaders(reader);
     request.setHeaders(headers);
 
-    String body = parseBody(reader, headers);
-    request.setBody(body);
+    if(method.equalsIgnoreCase("POST")){
+      String body = parseBody(reader, headers);
+      request.setBody(body);
+    }
 
 
     return request;

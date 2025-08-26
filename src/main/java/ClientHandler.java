@@ -25,7 +25,8 @@ public class ClientHandler {
           HttpResponse response = router.handleRouting(parsedRequest);
 //          printInfo("Response: " + response);
           outputStream.write(response.getRLAndHeaderBytes());
-          outputStream.write(response.getBody());
+          if(response.getBody() != null)
+            outputStream.write(response.getBody());
           outputStream.flush();
           if (parsedRequest.getHeaders().get("Connection").equalsIgnoreCase("close"))
             break;
